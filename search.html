@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 5 - Section 2 & 3: Search with AbortController</title>
+</head>
+<body>
+    <h2>Book Search</h2>
+    <label for="searchBar">Search Book Titles:</label>
+    <input type="text" id="searchBar" placeholder="Type to search...">
+
+    <script>
+        const searchInput = document.getElementById('searchBar');
+
+    
+        let controller;
+
+  
+        searchInput.addEventListener('input', async () => {
+            const query = searchInput.value.trim();
+            
+          
+            if (!query) return;
+
+            
+            if (controller) {
+                controller.abort();
+            }
+            
+         
+            controller = new AbortController();
+
+         
+            const fetchOptions = {
+                signal: controller.signal
+            };
+
+            
+            const targetUrl = `https://openlibrary.org{encodeURIComponent(query)}`;
+
+   
+            try {
+                const response = await fetch(targetUrl, fetchOptions);
+                const data = await response.json();
+
+               
+                const books = data.docs ? data.docs.slice(0, 5) : [];
+                console.log(`--- Top 5 Results for "${query}" ---`);
+                books.forEach(book => console.log(book.title));
+
+            } catch (error) {
+                
+                if (error.name === 'AbortError') {
+                    console.log("Request successfully aborted by a newer keystroke.");
+                } else {
+                    
+                    console.error("Critical network failure encountered:", error);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
